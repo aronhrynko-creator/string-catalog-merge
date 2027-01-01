@@ -319,9 +319,12 @@ class Hostile(GitFolder):
 
 class Installing(GitFolder):
     def snapshot(self):
+        # Apple's /usr/bin/python3 keeps its own bytecode cache in ~/Library/Caches: not our doing
+        cache = self.folder / "home" / "Library" / "Caches"
         return {
             str(p.relative_to(self.folder)): p.read_bytes() if p.is_file() else None
             for p in sorted(self.folder.rglob("*"))
+            if p != cache.parent and p != cache and cache not in p.parents
         }
 
     def test_uninstall_restores_every_byte(self):
