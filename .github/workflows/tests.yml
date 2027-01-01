@@ -13,8 +13,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
-        python: ["3.9", "3.x"]
+        include:
+          - { os: ubuntu-24.04, python: "3.9" }   # the newest image that still has 3.9
+          - { os: ubuntu-latest, python: "3.x" }
+          - { os: macos-latest, python: "3.x" }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -25,6 +27,9 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -v
+      # The Python that comes with Apple's developer tools, the one most Mac users have
+      - if: runner.os == 'macOS'
+        run: /usr/bin/python3 --version && /usr/bin/python3 -m unittest discover -s tests
       - run: python string_catalog_merge.py check examples
 
   # Apple's own tool must accept a merged catalog.
